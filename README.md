@@ -14,14 +14,14 @@ The API listens on `http://localhost:3000` (`APP_PORT` in `.env`). Editing a fil
 
 ## API
 
-| Method | Path | Body | Success |
-| --- | --- | --- | --- |
-| GET | `/health` | | 200, `ok` |
-| GET | `/todos` | | 200, array of todos sorted by id |
-| POST | `/todos` | `{"title": "..."}` | 201, the created todo |
-| GET | `/todos/{id}` | | 200, the todo |
-| PATCH | `/todos/{id}` | `{"title": "...", "done": true}`, both optional | 200, the updated todo |
-| DELETE | `/todos/{id}` | | 204 |
+| Method | Path          | Body                                            | Success                          |
+| ------ | ------------- | ----------------------------------------------- | -------------------------------- |
+| GET    | `/health`     |                                                 | 200, `ok`                        |
+| GET    | `/todos`      |                                                 | 200, array of todos sorted by id |
+| POST   | `/todos`      | `{"title": "..."}`                              | 201, the created todo            |
+| GET    | `/todos/{id}` |                                                 | 200, the todo                    |
+| PATCH  | `/todos/{id}` | `{"title": "...", "done": true}`, both optional | 200, the updated todo            |
+| DELETE | `/todos/{id}` |                                                 | 204                              |
 
 Application errors are JSON `{"error": "..."}`: 404 for an unknown id, 422 for a blank title. Malformed JSON, a missing `Content-Type` and a non-numeric id get axum's default plain-text rejections.
 
