@@ -1,0 +1,50 @@
+name: todo-api
+
+x-app: &app
+  init: true
+  environment: &app-env
+    PORT: 3000
+  ports:
+    - "${APP_PORT}:3000"
+  healthcheck:
+    test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/health"]
+    interval: 10s
+    timeout: 3s
+    retries: 5
+    # The dev container compiles the crate before it listens.
+    start_period: 120s
+    start_interval: 2s
+  networks:
+    default:
+      aliases: [app]
+
+services:
+  app-dev:
+    <<: *app
+    profiles: [dev]
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    environment:
+      <<: *app-env
+      RUST_BACKTRACE: 1
+    develop:
+      watch:
+        - action: sync
+          path: ./src
+          target: /app/src
+        - action: rebuild
+          path: Cargo.toml
+        - action: rebuild
+          path: Cargo.lock
+        - action: rebuild
+          path: Dockerfile.dev
+
+  app-prod:
+    <<: *app
+    profiles: [prod]
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    image: ${IMAGE_REGISTRY}/todo-api-app:${IMAGE_TAG}
+    restart: unless-stopped

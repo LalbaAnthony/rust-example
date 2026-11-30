@@ -1,0 +1,27 @@
+# syntax=docker/dockerfile:1
+FROM rust:1-alpine AS builder
+
+RUN apk add --no-cache musl-dev
+
+WORKDIR /app
+
+COPY Cargo.toml Cargo.lock ./
+COPY src ./src
+# The registry and target/ cache mounts keep downloaded and compiled dependencies across builds.
+# target/ is not part of the layer, so the binary is copied out of it to reach the next stage.
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/app/target \
+    cargo build --release --locked \
+    && cp target/release/todo-api /usr/local/bin/todo-api
+
+# The musl target links statically: the runtime image needs nothing but the binary.
+# Alpine rather than scratch, for BusyBox wget used by the healthcheck.
+FROM alpine:3.24
+
+RUN addgroup -S app && adduser -S -G app app
+
+COPY --from=builder /usr/local/bin/todo-api /usr/local/bin/todo-api
+
+USER app
+EXPOSE 3000
+CMD ["todo-api"]
